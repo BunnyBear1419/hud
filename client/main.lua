@@ -42,13 +42,12 @@ local function mapRect()
     return { left = left, top = bottom - height, width = width, bottom = bottom }
 end
 
-local function applyMap()
+local function setMapComponents()
     local lift = Config.MapLift
     local layout = settings.mapLayout or {}
     local aspect = GetAspectRatio(false)
     local xFactor = (16.0 / 9.0) / math.max(0.1, aspect)
-    -- mapLayout.x/y are stored as viewport percentages, matching pointer movement.
-    -- Convert only X back to GTA's aspect-ratio-dependent native coordinate space.
+    -- Layout offsets are viewport percentages; convert X to GTA's native coordinate space.
     local dx = (tonumber(layout.x) or 0.0) / xFactor
     local dy = tonumber(layout.y) or 0.0
     local sx = math.max(0.65, math.min(1.6, tonumber(layout.width) or 1.0))
@@ -56,6 +55,10 @@ local function applyMap()
     SetMinimapComponentPosition('minimap', 'L', 'B', -0.0045 + dx, 0.002 - lift + dy, 0.150 * sx, 0.188888 * sy)
     SetMinimapComponentPosition('minimap_mask', 'L', 'B', 0.020 + dx, 0.032 - lift + dy, 0.111 * sx, 0.159 * sy)
     SetMinimapComponentPosition('minimap_blur', 'L', 'B', -0.03 + dx, 0.022 - lift + dy, 0.266 * sx, 0.237 * sy)
+end
+
+local function applyMap()
+    setMapComponents()
 
     local round = settings.mapShape == 'round'
     if round then
@@ -83,6 +86,8 @@ local function applyMap()
     SetRadarBigmapEnabled(true, false)
     Wait(50)
     SetRadarBigmapEnabled(false, false)
+    -- Reapply after the bigmap transition because GTA can restore default component positions.
+    setMapComponents()
     SendNUIMessage({ action = 'map', map = mapRect() })
 end
 
@@ -283,6 +288,16 @@ CreateThread(function()
     while true do
         for i = 1, #hide do HideHudComponentThisFrame(hide[i]) end
         Wait(0)
+    end
+end)
+
+-- Keep the native minimap position authoritative. Other HUD/map resources and
+-- GTA radar transitions can reset component positions after our initial apply.
+-- Three native calls every 500ms are inexpensive and avoid per-frame work.
+CreateThread(function()
+    while true do
+        Wait(500)
+        if PlayerLoaded then setMapComponents() end
     end
 end)
 
