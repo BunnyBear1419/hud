@@ -28,22 +28,33 @@ local function loadSettings()
     settings = merge(Config.Defaults, ok and saved or {})
 end
 
--- Send only the unmodified base radar rectangle to NUI.
--- The NUI editor applies mapLayout.x/y/width/height exactly once; including
--- them here as well makes the outline drift away from the real GTA minimap.
+-- Keep NUI's rectangle in true screen-space percentages while converting
+-- horizontal offsets for GTA's height-normalized minimap coordinates.
 local function mapRect()
-    local margin = math.abs(GetSafeZoneSize() - 1.0) * 0.5
-    local width = 0.150
-    local height = 0.188888
-    local left = margin - 0.0045
-    local bottom = 1.0 - margin + (0.002 - Config.MapLift)
+    local safe = math.abs(GetSafeZoneSize() - 1.0) * 0.5
+    local aspect = GetAspectRatio(false)
+    local xFactor = (16.0 / 9.0) / math.max(0.1, aspect)
+    local layout = settings.mapLayout or {}
+    local dx = tonumber(layout.x) or 0.0
+    local dy = tonumber(layout.y) or 0.0
+    local sx = math.max(0.65, math.min(1.6, tonumber(layout.width) or 1.0))
+    local sy = math.max(0.65, math.min(1.6, tonumber(layout.height) or 1.0))
+
+    local left = safe + (-0.0045 + dx / xFactor) * xFactor
+    local bottom = 1.0 - safe + (0.002 - Config.MapLift + dy)
+    local width = 0.150 * sx * xFactor
+    local height = 0.188888 * sy
     return { left = left, top = bottom - height, width = width, bottom = bottom }
 end
 
 local function applyMap()
     local lift = Config.MapLift
     local layout = settings.mapLayout or {}
-    local dx = tonumber(layout.x) or 0.0
+    local aspect = GetAspectRatio(false)
+    local xFactor = (16.0 / 9.0) / math.max(0.1, aspect)
+    -- mapLayout.x/y are stored as viewport percentages, matching pointer movement.
+    -- Convert only X back to GTA's aspect-ratio-dependent native coordinate space.
+    local dx = (tonumber(layout.x) or 0.0) / xFactor
     local dy = tonumber(layout.y) or 0.0
     local sx = math.max(0.65, math.min(1.6, tonumber(layout.width) or 1.0))
     local sy = math.max(0.65, math.min(1.6, tonumber(layout.height) or 1.0))
