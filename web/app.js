@@ -291,8 +291,10 @@ function renderWeapon() {
 // ---------- layout ----------
 function mapEditorRect() {
     const ml = S.mapLayout || { x: 0, y: 0, width: 1, height: 1 };
-    const w = MAP.width * (Number(ml.width) || 1);
-    const h = (MAP.bottom - MAP.top) * (Number(ml.height) || 1);
+    const sx = Math.max(0.65, Math.min(1.6, Number(ml.width) || 1));
+    const sy = Math.max(0.65, Math.min(1.6, Number(ml.height) || 1));
+    const w = MAP.width * sx;
+    const h = (MAP.bottom - MAP.top) * sy;
     const left = MAP.left + (Number(ml.x) || 0);
     const bottom = MAP.bottom - (Number(ml.y) || 0);
     return { left, top: bottom - h, width: w, height: h };
@@ -546,14 +548,14 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
     if (!drag) return;
     if (drag.kind === 'mapMove') {
-        S.mapLayout.x = +(drag.start.x + (e.clientX - drag.startX) / innerWidth).toFixed(4);
-        S.mapLayout.y = +(drag.start.y + (e.clientY - drag.startY) / innerHeight).toFixed(4);
+        S.mapLayout.x = +(drag.start.x + (e.clientX - drag.startX) / Math.max(1, innerWidth)).toFixed(4);
+        S.mapLayout.y = +(drag.start.y + (e.clientY - drag.startY) / Math.max(1, innerHeight)).toFixed(4);
         saveMapLayout();
     } else if (drag.kind === 'mapResize') {
-        S.mapLayout.width = Math.max(.65, Math.min(1.6, drag.start.width + (e.clientX - drag.startX) / Math.max(1, MAP.width * innerWidth)));
-        S.mapLayout.height = Math.max(.65, Math.min(1.6, drag.start.height + (e.clientY - drag.startY) / Math.max(1, (MAP.bottom - MAP.top) * innerHeight)));
-        S.mapLayout.width = +S.mapLayout.width.toFixed(2);
-        S.mapLayout.height = +S.mapLayout.height.toFixed(2);
+        const baseWidth = Math.max(1, MAP.width * innerWidth);
+        const baseHeight = Math.max(1, (MAP.bottom - MAP.top) * innerHeight);
+        S.mapLayout.width = +Math.max(.65, Math.min(1.6, drag.start.width + (e.clientX - drag.startX) / baseWidth)).toFixed(2);
+        S.mapLayout.height = +Math.max(.65, Math.min(1.6, drag.start.height + (e.clientY - drag.startY) / baseHeight)).toFixed(2);
         saveMapLayout();
     } else if (drag.kind === 'hudResize') {
         const g = drag.el.dataset.g;
