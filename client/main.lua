@@ -34,16 +34,11 @@ local function mapRect()
     local safe = math.abs(GetSafeZoneSize() - 1.0) * 0.5
     local aspect = GetAspectRatio(false)
     local xFactor = (16.0 / 9.0) / math.max(0.1, aspect)
-    local layout = settings.mapLayout or {}
-    local dx = tonumber(layout.x) or 0.0
-    local dy = tonumber(layout.y) or 0.0
-    local sx = math.max(0.65, math.min(1.6, tonumber(layout.width) or 1.0))
-    local sy = math.max(0.65, math.min(1.6, tonumber(layout.height) or 1.0))
-
-    local left = safe + (-0.0045 + dx / xFactor) * xFactor
-    local bottom = 1.0 - safe + (0.002 - Config.MapLift + dy)
-    local width = 0.150 * sx * xFactor
-    local height = 0.188888 * sy
+    -- Return the unmodified base rectangle. NUI applies saved layout exactly once.
+    local left = safe - 0.0045 * xFactor
+    local bottom = 1.0 - safe + (0.002 - Config.MapLift)
+    local width = 0.150 * xFactor
+    local height = 0.188888
     return { left = left, top = bottom - height, width = width, bottom = bottom }
 end
 
