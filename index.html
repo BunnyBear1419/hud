@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>xtreme-hud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="hud">
+        <div class="grp" id="info" data-g="info"></div>
+        <div class="grp" id="compass" data-g="compass"></div>
+        <div class="grp" id="street" data-g="street"></div>
+        <div class="grp" id="status" data-g="status"></div>
+        <div class="grp" id="vehicle" data-g="vehicle"></div>
+        <div class="grp" id="weapon" data-g="weapon"></div>
+    </div>
+
+    <div id="mapeditor" class="hidden" aria-label="Minimap resize and move handle">
+        <span class="mapedit-tag">MINIMAP · DRAG TO MOVE</span>
+        <span class="mapedit-resize" title="Drag to resize"></span>
+    </div>
+    <div id="menu" class="hidden" role="dialog" aria-label="HUD settings"></div>
+
+    <div id="editbar" class="hidden">
+        Drag a HUD part to move it · drag its bottom-right handle to resize
+        <button id="editdone" type="button">Done</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
